@@ -80,3 +80,103 @@
       <p class="preview" id="preview">Hasil penjualan akan muncul di sini.</p>
     </form>
   </section>
+
+  <section class="ringkas" aria-label="Ringkasan">
+    <div><span>Jumlah panen</span><strong id="r-panen">0 kali</strong></div>
+    <div><span>Total hasil petik</span><strong id="r-kg">0 kg</strong></div>
+    <div><span>Total hasil penjualan</span><strong id="r-total">Rp 0</strong></div>
+  </section>
+
+  <section class="panel" aria-labelledby="judul-tabel">
+    <h2 id="judul-tabel">Riwayat panen dan akumulasi penjualan</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Panen ke</th><th>Tanggal</th><th>Hasil petik (kg)</th><th>Harga jual / kg</th>
+            <th>Hasil penjualan</th><th>Total kg berturut-turut</th><th>Total penjualan berturut-turut</th><th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="isi"></tbody>
+      </table>
+    </div>
+    <p class="catatan">Hasil penjualan = hasil petik × harga jual. Kolom “berturut-turut” menjumlahkan semua panen dari penjualan pertama sampai baris tersebut, diurutkan berdasarkan tanggal.</p>
+    <div class="aksi-bawah">
+      <button class="sekunder" id="reset" type="button">Hapus semua data</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  const KEY = "pertanian-salak";
+  const rp = n => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
+  const kgF = n => new Intl.NumberFormat("id-ID",{maximumFractionDigits:1}).format(n) + " kg";
+  const tglF = s => new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+
+  let data = [];
+  try {
+    const simpan = localStorage.getItem(KEY);
+    data = simpan ? JSON.parse(simpan) : [
+      {id:1,tanggal:"2026-11-02",kg:120,harga:8000},
+      {id:2,tanggal:"2026-11-16",kg:150,harga:8500},
+      {id:3,tanggal:"2026-11-30",kg:95,harga:9000}
+    ];
+  } catch(e){ data = []; }
+
+  function simpan(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+
+  function render(){
+    const urut = [...data].sort((a,b)=>a.tanggal.localeCompare(b.tanggal) || a.id-b.id);
+    const isi = document.getElementById("isi");
+    let kumKg = 0, kumRp = 0;
+    if(!urut.length){
+      isi.innerHTML = '<tr><td class="kosong" colspan="8">Belum ada data. Isi form di atas untuk mencatat panen pertama.</td></tr>';
+    } else {
+      isi.innerHTML = urut.map((d,i)=>{
+        const jual = d.kg * d.harga;
+        kumKg += d.kg; kumRp += jual;
+        return `<tr>
+          <td>${i+1}</td><td>${tglF(d.tanggal)}</td><td>${kgF(d.kg)}</td><td>${rp(d.harga)}</td>
+          <td>${rp(jual)}</td><td class="kum">${kgF(kumKg)}</td><td class="kum">${rp(kumRp)}</td>
+          <td class="aksi"><button class="hapus" data-id="${d.id}" aria-label="Hapus panen ke-${i+1}">Hapus</button></td>
+        </tr>`;
+      }).join("");
+    }
+    document.getElementById("r-panen").textContent = urut.length + " kali";
+    document.getElementById("r-kg").textContent = kgF(kumKg);
+    document.getElementById("r-total").textContent = rp(kumRp);
+  }
+
+  const kg = document.getElementById("kg"), harga = document.getElementById("harga"), preview = document.getElementById("preview");
+  function updatePreview(){
+    const k = parseFloat(kg.value), h = parseFloat(harga.value);
+    preview.innerHTML = (k>0 && h>0)
+      ? `Hasil penjualan panen ini: <b>${rp(k*h)}</b>`
+      : "Hasil penjualan akan muncul di sini.";
+  }
+  kg.addEventListener("input", updatePreview);
+  harga.addEventListener("input", updatePreview);
+
+  document.getElementById("tanggal").valueAsDate = new Date();
+
+  document.getElementById("form").addEventListener("submit", e=>{
+    e.preventDefault();
+    data.push({id:Date.now(), tanggal:document.getElementById("tanggal").value, kg:parseFloat(kg.value), harga:parseFloat(harga.value)});
+    simpan(); render();
+    kg.value = ""; harga.value = ""; updatePreview(); kg.focus();
+  });
+
+  document.getElementById("isi").addEventListener("click", e=>{
+    const b = e.target.closest(".hapus"); if(!b) return;
+    data = data.filter(d => d.id !== Number(b.dataset.id));
+    simpan(); render();
+  });
+
+  document.getElementById("reset").addEventListener("click", ()=>{
+    if(confirm("Hapus semua data panen?")){ data = []; simpan(); render(); }
+  });
+
+  render();
+</script>
+</body>
+</html>
