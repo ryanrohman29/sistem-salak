@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Pertanian Salak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --kulit:#4a2e1b; --kulit-tua:#2e1c10; --daun:#2f4a2a; --daging:#f3efd9;
+    --latar:#eceee4; --garis:#cfd3bf; --emas:#c8932b; --teks:#241a12; --muted:#6b6a58;
+    --font-judul:"Bitter",Georgia,serif; --font-isi:"Nunito Sans",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--latar);color:var(--teks);font-family:var(--font-isi);line-height:1.5}
+  header{
+    background:
+      radial-gradient(circle at 50% 0, transparent 58%, rgba(0,0,0,.28) 60%, transparent 63%) 0 0/28px 28px,
+      radial-gradient(circle at 50% 100%, transparent 58%, rgba(0,0,0,.28) 60%, transparent 63%) 14px 14px/28px 28px,
+      var(--kulit);
+    color:var(--daging);padding:56px 20px 48px;
+  }
+  .wrap{max-width:1040px;margin:0 auto}
+  header h1{font-family:var(--font-judul);font-weight:800;font-size:clamp(2.2rem,6vw,3.8rem);margin:0 0 8px;letter-spacing:-.01em;background:var(--kulit-tua);display:inline-block;padding:6px 16px;border-radius:4px}
+  header p{margin:12px 0 0;max-width:52ch;font-size:1.05rem;background:var(--kulit-tua);display:inline-block;padding:6px 12px;border-radius:4px}
+  main{padding:28px 20px 60px}
+  h2{font-family:var(--font-judul);font-size:1.25rem;margin:0 0 14px}
+  .panel{background:#fff;border:1px solid var(--garis);border-radius:6px;padding:22px;margin-bottom:24px}
+  form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
+  label{display:flex;flex-direction:column;font-size:.9rem;font-weight:600;gap:6px}
+  input{font:inherit;padding:10px 12px;border:1px solid var(--garis);border-radius:4px;background:var(--latar)}
+  input:focus-visible,button:focus-visible{outline:3px solid var(--emas);outline-offset:1px}
+  button{font:inherit;font-weight:700;border:0;border-radius:4px;padding:11px 18px;cursor:pointer;background:var(--daun);color:#fff}
+  button:hover{background:#243a20}
+  .preview{grid-column:1/-1;margin:0;color:var(--muted);font-size:.95rem}
+  .preview b{color:var(--daun)}
+  .ringkas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:24px}
+  .ringkas div{background:var(--daun);color:var(--daging);padding:18px 20px;border-radius:6px}
+  .ringkas span{display:block;font-size:.9rem;opacity:.85}
+  .ringkas strong{font-family:var(--font-judul);font-size:1.6rem}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:760px;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--garis)}
+  th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+  th{font-size:.85rem;background:var(--daging)}
+  td.kum{background:#f7f5e8;font-weight:700}
+  td.aksi{text-align:center}
+  .hapus{background:transparent;color:#9a2f1f;padding:4px 8px;border:1px solid #d9b3ab}
+  .hapus:hover{background:#f5e3df}
+  .kosong{color:var(--muted);text-align:center;padding:26px}
+  .catatan{color:var(--muted);font-size:.9rem;margin:12px 0 0}
+  .aksi-bawah{display:flex;gap:10px;margin-top:14px}
+  .sekunder{background:transparent;color:var(--teks);border:1px solid var(--garis)}
+  .sekunder:hover{background:var(--daging)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Sistem Pertanian Salak</h1><br>
+    <p>Catat hasil petik, harga jual, dan lihat total penjualan yang terus bertambah dari panen pertama.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" aria-labelledby="judul-form">
+    <h2 id="judul-form">Tambah hasil panen</h2>
+    <form id="form">
+      <label>Tanggal petik
+        <input type="date" id="tanggal" required>
+      </label>
+      <label>Hasil petik (kg)
+        <input type="number" id="kg" min="0.1" step="0.1" placeholder="mis. 120" required>
+      </label>
+      <label>Harga jual per kg (Rp)
+        <input type="number" id="harga" min="1" step="100" placeholder="mis. 8000" required>
+      </label>
+      <button type="submit">Simpan panen</button>
+      <p class="preview" id="preview">Hasil penjualan akan muncul di sini.</p>
+    </form>
+  </section>
+
+  <section class="ringkas" aria-label="Ringkasan">
+    <div><span>Jumlah panen</span><strong id="r-panen">0 kali</strong></div>
+    <div><span>Total hasil petik</span><strong id="r-kg">0 kg</strong></div>
+    <div><span>Total hasil penjualan</span><strong id="r-total">Rp 0</strong></div>
+  </section>
+
+  <section class="panel" aria-labelledby="judul-tabel">
+    <h2 id="judul-tabel">Riwayat panen dan akumulasi penjualan</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Panen ke</th><th>Tanggal</th><th>Hasil petik (kg)</th><th>Harga jual / kg</th>
+            <th>Hasil penjualan</th><th>Total kg berturut-turut</th><th>Total penjualan berturut-turut</th><th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="isi"></tbody>
+      </table>
+    </div>
+    <p class="catatan">Hasil penjualan = hasil petik × harga jual. Kolom “berturut-turut” menjumlahkan semua panen dari penjualan pertama sampai baris tersebut, diurutkan berdasarkan tanggal.</p>
+    <div class="aksi-bawah">
+      <button class="sekunder" id="reset" type="button">Hapus semua data</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  const KEY = "pertanian-salak";
+  const rp = n => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
+  const kgF = n => new Intl.NumberFormat("id-ID",{maximumFractionDigits:1}).format(n) + " kg";
+  const tglF = s => new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+
+  let data = [];
+  try {
+    const simpan = localStorage.getItem(KEY);
+    data = simpan ? JSON.parse(simpan) : [
+      {id:1,tanggal:"2026-11-02",kg:120,harga:8000},
+      {id:2,tanggal:"2026-11-16",kg:150,harga:8500},
+      {id:3,tanggal:"2026-11-30",kg:95,harga:9000}
+    ];
+  } catch(e){ data = []; }
+
+  function simpan(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+
+  function render(){
+    const urut = [...data].sort((a,b)=>a.tanggal.localeCompare(b.tanggal) || a.id-b.id);
+    const isi = document.getElementById("isi");
+    let kumKg = 0, kumRp = 0;
+    if(!urut.length){
+      isi.innerHTML = '<tr><td class="kosong" colspan="8">Belum ada data. Isi form di atas untuk mencatat panen pertama.</td></tr>';
+    } else {
+      isi.innerHTML = urut.map((d,i)=>{
+        const jual = d.kg * d.harga;
+        kumKg += d.kg; kumRp += jual;
+        return `<tr>
+          <td>${i+1}</td><td>${tglF(d.tanggal)}</td><td>${kgF(d.kg)}</td><td>${rp(d.harga)}</td>
+          <td>${rp(jual)}</td><td class="kum">${kgF(kumKg)}</td><td class="kum">${rp(kumRp)}</td>
+          <td class="aksi"><button class="hapus" data-id="${d.id}" aria-label="Hapus panen ke-${i+1}">Hapus</button></td>
+        </tr>`;
+      }).join("");
+    }
+    document.getElementById("r-panen").textContent = urut.length + " kali";
+    document.getElementById("r-kg").textContent = kgF(kumKg);
+    document.getElementById("r-total").textContent = rp(kumRp);
+  }
+
+  const kg = document.getElementById("kg"), harga = document.getElementById("harga"), preview = document.getElementById("preview");
+  function updatePreview(){
+    const k = parseFloat(kg.value), h = parseFloat(harga.value);
+    preview.innerHTML = (k>0 && h>0)
+      ? `Hasil penjualan panen ini: <b>${rp(k*h)}</b>`
+      : "Hasil penjualan akan muncul di sini.";
+  }
+  kg.addEventListener("input", updatePreview);
+  harga.addEventListener("input", updatePreview);
+
+  document.getElementById("tanggal").valueAsDate = new Date();
+
+  document.getElementById("form").addEventListener("submit", e=>{
+    e.preventDefault();
+    data.push({id:Date.now(), tanggal:document.getElementById("tanggal").value, kg:parseFloat(kg.value), harga:parseFloat(harga.value)});
+    simpan(); render();
+    kg.value = ""; harga.value = ""; updatePreview(); kg.focus();
+  });
+
+  document.getElementById("isi").addEventListener("click", e=>{
+    const b = e.target.closest(".hapus"); if(!b) return;
+    data = data.filter(d => d.id !== Number(b.dataset.id));
+    simpan(); render();
+  });
+
+  document.getElementById("reset").addEventListener("click", ()=>{
+    if(confirm("Hapus semua data panen?")){ data = []; simpan(); render(); }
+  });
+
+  render();
+</script>
+</body>
+</html>
